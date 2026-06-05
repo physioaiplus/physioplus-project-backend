@@ -1,10 +1,11 @@
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Generic, TypeVar
 from pydantic import BaseModel, Field
 
+T = TypeVar("T")
 
-class ApiResponse(BaseModel):
+class ApiResponse(BaseModel, Generic[T]):
     success: bool
-    data: Optional[Any] = None
+    data: Optional[T] = None
     message: Optional[str] = None
 
 
@@ -39,4 +40,5 @@ class Visit(BaseModel):
     note: Optional[str] = None
     created_at: str
     exercises: List[dict] = []
-
+    scan_plan: Optional[List[dict]] = None
+    report_summary: Optional[Dict[str, Any]] = None

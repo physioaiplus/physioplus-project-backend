@@ -1,52 +1,33 @@
 # physioplus-project-backend
 
-Backend FastAPI allineato al frontend “physioplus-project” (Humotion).
+Repository backend di Humotion / PhysioPlus.
 
-Obiettivi principali:
-- Endpoints REST compatibili con `API_ENDPOINTS` del frontend
-- WebSocket `/ws/pose-stream/{visit_id}` che invia `StreamData`
-- Gestione camera lato backend (start/stop/status)
-- Endpoint esercizi visita (stub persistente su file)
+## Struttura attiva
 
-## Requisiti
+- `services/core-api`: API principale FastAPI esposta su Cloud Run.
+- `services/mediapipe`: worker MediaPipe per keypoint e postura.
+- `services/movenet`: worker MoveNet di supporto.
+- `services/smpl`: worker SMPL per preview 3D e fitting non ancora clinico.
 
-- Python 3.9+
-- (Opzionale) OpenCV per stream reale dalla webcam
-- (Opzionale) MediaPipe Pose per keypoint: `pip install mediapipe`
-- (Opzionale) SMPLX + Torch per ricostruzione mesh:
-  - `pip install torch smplx`
-  - Scarica i modelli SMPL/SMPLX (licenza richieste) e imposta `SMPL_MODEL_DIR` alla cartella che contiene le sottocartelle `smpl/` e/o `smplx/` (es.: `models/`).
+## Struttura legacy
 
-## Installazione
+- `functions/`: compatibilita storica Firebase Functions. Non deve essere il path principale di produzione.
+- `models/`: archivio locale condiviso. I deploy attivi usano contesti self-contained dentro i servizi e non copiano piu automaticamente i modelli dal root.
 
-```bash
-python -m venv .venv
-. .venv/Scripts/activate  # Windows PowerShell: .venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-```
+## Deploy supportati
 
-## Avvio sviluppo
+- `1_build_deploy_staging.bat`: build e deploy completo su staging.
+- `deploy_smpl.bat`: deploy mirato del solo worker SMPL su staging.
+- `3_deploy_microservices.bat`: build e deploy dei servizi su production.
+- `2_promote_to_prod.bat`: promozione delle immagini da staging a production.
 
-```bash
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
-```
+## Note operative
 
-## Endpoints principali
+- I servizi AI usano Cloud Run + Pub/Sub + Firestore + Cloud Storage.
+- `services/smpl` richiede modelli SMPL locali nel proprio contesto (`services/smpl/models/...`).
+- Le credenziali locali e i file temporanei sono esclusi dai build context tramite `.gcloudignore` e `.dockerignore`.
 
-- `POST /api/camera/start` → { success }
-- `POST /api/camera/stop` → { success }
-- `GET  /api/camera/status` → { success, data: { streaming, width, height, fps } }
-- `PUT  /api/visits/{id}/exercises` → { success }
-- `GET  /api/visits/{id}` → { success, data: Visit }
-- `POST /api/visits` → { success, data: { visit_id } }
-- `POST /api/visits/{id}/finalize` → { success, data: { visit_id } }
-- `GET  /api/results/{id}` → { success, data: { smpl, metrics, assets.mesh_url } }
-- `GET  /api/results/{id}/mesh.obj` → OBJ placeholder
-- `GET  /api/status` → { success, data: { pose_available, smpl_available, smpl_model_dir, camera, ws_endpoints } }
-- `WS   /ws/pose-stream/{visit_id}` → Stream di `StreamData`
+## Stato funzionale
 
-Nota: il fitting SMPL è stub (cubo OBJ). L’analisi pose inviata sul WS usa MediaPipe se installato; altrimenti è simulata. Integrare modelli reali in `app/services/pose.py` (MediaPipe) e `app/services/smpl.py` (SMPL).
-
-### Integrazione reale (opzionale)
-- MediaPipe Pose: installa `mediapipe` e il backend userà `PoseEstimator` per popolare `keypoints`, `angles`, `symmetry` in tempo reale.
-- SMPL: installa `torch` e `smplx`, scarica i pesi ufficiali SMPL e imposta `SMPL_MODEL_DIR`. Il finalize genererà una mesh OBJ reale dal modello (pose neutra), con fallback al cubo se i modelli non sono disponibili.
+- La pipeline multi-view e consolidata sul piano di orchestrazione, metadati e quality gate.
+- Il fitting SMPL resta una preview 3D non personalizzata in senso clinico: `is_personalized = false` finche non verra introdotto un optimizer parametrico reale.

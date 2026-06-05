@@ -1,0 +1,18 @@
+[
+    {
+        "origin": [
+            "*"
+        ],
+        "method": [
+            "GET",
+            "HEAD",
+            "OPTIONS",
+            "PUT",
+            "POST"
+        ],
+        "maxAgeSeconds": 3600,
+        "responseHeader": [
+            "*"
+        ]
+    }
+]

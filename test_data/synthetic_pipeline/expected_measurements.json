@@ -1,0 +1,122 @@
+[
+  {
+    "case_id": "front_shoulder_tilt_1deg",
+    "description": "Vista frontale con spalla destra piu bassa di 1 grado.",
+    "view": "front",
+    "video_path": "test_data/synthetic_pipeline/front_shoulder_tilt_1deg.mp4",
+    "expected": {
+      "kind": "posture_metric",
+      "key": "shoulder_tilt_deg",
+      "value_deg": 1.0,
+      "posture_field": "posture"
+    }
+  },
+  {
+    "case_id": "front_shoulder_tilt_4deg",
+    "description": "Vista frontale con tilt spalle di 4 gradi.",
+    "view": "front",
+    "video_path": "test_data/synthetic_pipeline/front_shoulder_tilt_4deg.mp4",
+    "expected": {
+      "kind": "posture_metric",
+      "key": "shoulder_tilt_deg",
+      "value_deg": 4.0,
+      "posture_field": "posture"
+    }
+  },
+  {
+    "case_id": "front_head_tilt_5deg",
+    "description": "Vista frontale con inclinazione del capo di 5 gradi.",
+    "view": "front",
+    "video_path": "test_data/synthetic_pipeline/front_head_tilt_5deg.mp4",
+    "expected": {
+      "kind": "posture_metric",
+      "key": "head_tilt_deg",
+      "value_deg": 5.0,
+      "posture_field": "posture"
+    }
+  },
+  {
+    "case_id": "front_pelvic_obliquity_3deg",
+    "description": "Vista frontale con obliquita del bacino di 3 gradi.",
+    "view": "front",
+    "video_path": "test_data/synthetic_pipeline/front_pelvic_obliquity_3deg.mp4",
+    "expected": {
+      "kind": "posture_metric",
+      "key": "pelvic_obliquity_deg",
+      "value_deg": 3.0,
+      "posture_field": "posture"
+    }
+  },
+  {
+    "case_id": "front_left_knee_deviation_9deg",
+    "description": "Vista frontale con deviazione ginocchio sinistro di 9 gradi.",
+    "view": "front",
+    "video_path": "test_data/synthetic_pipeline/front_left_knee_deviation_9deg.mp4",
+    "expected": {
+      "kind": "posture_metric",
+      "key": "left_knee_frontal_deviation_deg",
+      "value_deg": 9.0,
+      "posture_field": "posture"
+    }
+  },
+  {
+    "case_id": "front_right_knee_deviation_14deg",
+    "description": "Vista frontale con deviazione ginocchio destro di 14 gradi.",
+    "view": "front",
+    "video_path": "test_data/synthetic_pipeline/front_right_knee_deviation_14deg.mp4",
+    "expected": {
+      "kind": "posture_metric",
+      "key": "right_knee_frontal_deviation_deg",
+      "value_deg": 14.0,
+      "posture_field": "posture"
+    }
+  },
+  {
+    "case_id": "left_trunk_lean_1deg",
+    "description": "Vista laterale sinistra con inclinazione tronco di 1 grado.",
+    "view": "left",
+    "video_path": "test_data/synthetic_pipeline/left_trunk_lean_1deg.mp4",
+    "expected": {
+      "kind": "posture_metric",
+      "key": "trunk_lean_deg",
+      "value_deg": 1.0,
+      "posture_field": "posture"
+    }
+  },
+  {
+    "case_id": "left_trunk_lean_6deg",
+    "description": "Vista laterale sinistra con inclinazione tronco di 6 gradi.",
+    "view": "left",
+    "video_path": "test_data/synthetic_pipeline/left_trunk_lean_6deg.mp4",
+    "expected": {
+      "kind": "posture_metric",
+      "key": "trunk_lean_deg",
+      "value_deg": 6.0,
+      "posture_field": "posture"
+    }
+  },
+  {
+    "case_id": "left_cva_48deg",
+    "description": "Vista laterale sinistra con angolo cranio-vertebrale di 48 gradi.",
+    "view": "left",
+    "video_path": "test_data/synthetic_pipeline/left_cva_48deg.mp4",
+    "expected": {
+      "kind": "posture_metric",
+      "key": "craniovertebral_angle_deg",
+      "value_deg": 48.0,
+      "posture_field": "posture"
+    }
+  },
+  {
+    "case_id": "front_left_elbow_100deg",
+    "description": "Vista frontale con gomito sinistro a 100 gradi.",
+    "view": "front",
+    "video_path": "test_data/synthetic_pipeline/front_left_elbow_100deg.mp4",
+    "expected": {
+      "kind": "angle",
+      "key": "left_elbow",
+      "value_deg": 100.0,
+      "posture_field": "posture"
+    }
+  }
+]

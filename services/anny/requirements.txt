@@ -1,0 +1,11 @@
+flask>=3.0.0
+firebase-admin>=6.2.0
+google-cloud-storage>=2.14.0
+numpy>=1.24.0
+pillow>=10.0.0
+torch>=2.0.0
+warp-lang>=1.9.0
+
+# Anny is the target body model for this worker. The fitter keeps a procedural
+# bootstrap path so the service can run while we wire the real Anny API.
+anny>=0.3.0

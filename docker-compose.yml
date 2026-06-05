@@ -1,0 +1,96 @@
+services:
+  pubsub-emulator:
+    image: gcr.io/google.com/cloudsdktool/google-cloud-cli:latest
+    command: gcloud beta emulators pubsub start --project=physioai-b5805 --host-port=0.0.0.0:8085
+    ports:
+      - "8085:8085"
+    environment:
+      - PUBSUB_PROJECT_ID=physioai-b5805
+
+  core-api:
+    build:
+      context: ./services/core-api
+    ports:
+      - "8080:8080"
+    environment:
+      - GOOGLE_CLOUD_PROJECT=physioai-b5805
+      - PUBSUB_EMULATOR_HOST=pubsub-emulator:8085
+      - PUBSUB_TOPIC_JOBS=scan-jobs
+      - GCS_BUCKET_NAME=physioplus-assets
+      - GCS_RESULTS_BUCKET_NAME=physioplus-assets
+      - GCS_INPUT_BUCKET_NAME=physioplus-inputs
+      - PORT=8080
+      - GOOGLE_APPLICATION_CREDENTIALS=/app/credentials.json
+    volumes:
+      - ./credentials.json:/app/credentials.json
+    depends_on:
+      - pubsub-emulator
+
+  mediapipe-worker:
+    build:
+      context: ./services/mediapipe
+    environment:
+      - GOOGLE_CLOUD_PROJECT=physioai-b5805
+      - PUBSUB_EMULATOR_HOST=pubsub-emulator:8085
+      - PUBSUB_SUBSCRIPTION=sub-mediapipe-work
+      - GCS_BUCKET_NAME=physioplus-assets
+      - GCS_RESULTS_BUCKET_NAME=physioplus-assets
+      - GCS_INPUT_BUCKET_NAME=physioplus-inputs
+      - MESH_RECONSTRUCTION_JOB_TYPE=anny
+      - GOOGLE_APPLICATION_CREDENTIALS=/app/credentials.json
+    volumes:
+      - ./credentials.json:/app/credentials.json
+    depends_on:
+      - pubsub-emulator
+
+  movenet-worker:
+    build:
+      context: ./services/movenet
+    environment:
+      - GOOGLE_CLOUD_PROJECT=physioai-b5805
+      - PUBSUB_EMULATOR_HOST=pubsub-emulator:8085
+      - PUBSUB_SUBSCRIPTION=sub-movenet-work
+      - GCS_BUCKET_NAME=physioplus-assets
+      - GCS_RESULTS_BUCKET_NAME=physioplus-assets
+      - GCS_INPUT_BUCKET_NAME=physioplus-inputs
+      - ANNY_NATIVE_COORDINATE_FRAME=z_up
+      - ANNY_PRELOAD_MODEL=0
+      - GOOGLE_APPLICATION_CREDENTIALS=/app/credentials.json
+    volumes:
+      - ./credentials.json:/app/credentials.json
+    depends_on:
+      - pubsub-emulator
+
+  smpl-worker:
+    build:
+      context: ./services/smpl
+    environment:
+      - GOOGLE_CLOUD_PROJECT=physioai-b5805
+      - PUBSUB_EMULATOR_HOST=pubsub-emulator:8085
+      - PUBSUB_SUBSCRIPTION=sub-smpl-work
+      - GCS_BUCKET_NAME=physioplus-assets
+      - GCS_RESULTS_BUCKET_NAME=physioplus-assets
+      - GCS_INPUT_BUCKET_NAME=physioplus-inputs
+      - SMPL_MODEL_DIR=/app/models
+      - GOOGLE_APPLICATION_CREDENTIALS=/app/credentials.json
+    volumes:
+      - ./models:/app/models
+      - ./credentials.json:/app/credentials.json
+    depends_on:
+      - pubsub-emulator
+
+  anny-worker:
+    build:
+      context: ./services/anny
+    environment:
+      - GOOGLE_CLOUD_PROJECT=physioai-b5805
+      - PUBSUB_EMULATOR_HOST=pubsub-emulator:8085
+      - PUBSUB_SUBSCRIPTION=sub-anny-work
+      - GCS_BUCKET_NAME=physioplus-assets
+      - GCS_RESULTS_BUCKET_NAME=physioplus-assets
+      - GCS_INPUT_BUCKET_NAME=physioplus-inputs
+      - GOOGLE_APPLICATION_CREDENTIALS=/app/credentials.json
+    volumes:
+      - ./credentials.json:/app/credentials.json
+    depends_on:
+      - pubsub-emulator

@@ -21,10 +21,12 @@ def create_visit(payload: Dict[str, Any]) -> str:
         "patient_id": payload.get("patient_id", ""),
         "operator_id": payload.get("operator_id", ""),
         "tipo_analisi": payload.get("tipo_analisi", "completa"),
-        "status": "in_progress",
+        "status": payload.get("status", "in_progress"),
         "note": payload.get("note", ""),
         "created_at": now,
         "exercises": [],
+        "scan_plan": payload.get("scan_plan") or [],
+        "report_summary": payload.get("report_summary"),
     }
     with open(_visit_path(visit_id), "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
@@ -39,8 +41,9 @@ def get_visit(visit_id: str) -> Optional[Dict[str, Any]]:
         return json.load(f)
 
 
-def update_exercises(visit_id: str, exercises: List[Any]) -> bool:
+def update_exercises(visit_id: str, payload: Any) -> bool:
     path = _visit_path(visit_id)
+    exercises = payload if isinstance(payload, list) else payload.get("exercises", [])
     if os.path.exists(path):
         with open(path, "r", encoding="utf-8") as f:
             data = json.load(f)
@@ -54,9 +57,14 @@ def update_exercises(visit_id: str, exercises: List[Any]) -> bool:
             "note": "",
             "created_at": datetime.now(timezone.utc).isoformat(),
             "exercises": [],
+            "scan_plan": payload.get("scan_plan", []) if isinstance(payload, dict) else [],
+            "report_summary": payload.get("report_summary") if isinstance(payload, dict) else None,
         }
     data["exercises"] = exercises
+    if isinstance(payload, dict):
+        for key in ("status", "note", "scan_plan", "report_summary", "tipo_analisi"):
+            if key in payload:
+                data[key] = payload.get(key)
     with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
     return True
-

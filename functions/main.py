@@ -1,6 +1,7 @@
 import json
 import os
-from typing import Any
+from functools import wraps
+from typing import Any, Callable
 
 from firebase_functions import https_fn
 
@@ -9,11 +10,56 @@ from backend.visits_storage import create_visit, get_visit, update_exercises
 from backend.results_service import finalize as finalize_visit, get_results as load_results, mesh_path
 
 
+ALLOWED_ORIGINS = {
+    "https://physioai-b5805.web.app",
+    "https://physioai-b5805.firebaseapp.com",
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+}
+DEFAULT_ORIGIN = "https://physioai-b5805.web.app"
+
+
+def _cors_headers(req: https_fn.Request) -> dict[str, str]:
+    origin = ""
+    request_headers = "Content-Type,Authorization"
+    if hasattr(req, "headers"):
+        origin = req.headers.get("Origin", "") or ""
+        request_headers = req.headers.get("Access-Control-Request-Headers", request_headers) or request_headers
+    allow_origin = origin if origin in ALLOWED_ORIGINS else DEFAULT_ORIGIN
+    return {
+        "Access-Control-Allow-Origin": allow_origin,
+        "Access-Control-Allow-Methods": "GET,POST,PUT,OPTIONS",
+        "Access-Control-Allow-Headers": request_headers,
+        "Access-Control-Allow-Credentials": "true",
+        "Vary": "Origin",
+    }
+
+
+def _options_response(req: https_fn.Request) -> https_fn.Response:
+    return https_fn.Response("", status=204, headers=_cors_headers(req))
+
+
+def with_cors(
+    func: Callable[[https_fn.Request], https_fn.Response],
+) -> Callable[[https_fn.Request], https_fn.Response]:
+    @wraps(func)
+    def wrapper(req: https_fn.Request) -> https_fn.Response:
+        if req.method == "OPTIONS":
+            return _options_response(req)
+        resp = func(req)
+        resp.headers.update(_cors_headers(req))
+        return resp
+
+    return wrapper
+
+
+
 def _json_response(obj: Any, status: int = 200) -> https_fn.Response:
     return https_fn.Response(json.dumps(obj), mimetype="application/json", status=status)
 
 
 @https_fn.on_request()
+@with_cors
 def camera_start(req: https_fn.Request) -> https_fn.Response:
     if req.method != "POST":
         return _json_response({"success": False, "message": "Method not allowed"}, 405)
@@ -22,6 +68,7 @@ def camera_start(req: https_fn.Request) -> https_fn.Response:
 
 
 @https_fn.on_request()
+@with_cors
 def camera_stop(req: https_fn.Request) -> https_fn.Response:
     if req.method != "POST":
         return _json_response({"success": False, "message": "Method not allowed"}, 405)
@@ -30,12 +77,14 @@ def camera_stop(req: https_fn.Request) -> https_fn.Response:
 
 
 @https_fn.on_request()
+@with_cors
 def camera_status(req: https_fn.Request) -> https_fn.Response:
     data = camera_manager.status()
     return _json_response({"success": True, "data": data})
 
 
 @https_fn.on_request()
+@with_cors
 def visits_create(req: https_fn.Request) -> https_fn.Response:
     if req.method != "POST":
         return _json_response({"success": False, "message": "Method not allowed"}, 405)
@@ -45,6 +94,7 @@ def visits_create(req: https_fn.Request) -> https_fn.Response:
 
 
 @https_fn.on_request()
+@with_cors
 def visits_get(req: https_fn.Request) -> https_fn.Response:
     # Expected query param: ?id=<visit_id>
     visit_id = req.args.get("id") if hasattr(req, "args") else None
@@ -57,6 +107,7 @@ def visits_get(req: https_fn.Request) -> https_fn.Response:
 
 
 @https_fn.on_request()
+@with_cors
 def visits_update_exercises(req: https_fn.Request) -> https_fn.Response:
     if req.method != "PUT":
         return _json_response({"success": False, "message": "Method not allowed"}, 405)
@@ -69,6 +120,7 @@ def visits_update_exercises(req: https_fn.Request) -> https_fn.Response:
 
 
 @https_fn.on_request()
+@with_cors
 def visits_finalize(req: https_fn.Request) -> https_fn.Response:
     if req.method != "POST":
         return _json_response({"success": False, "message": "Method not allowed"}, 405)
@@ -80,6 +132,7 @@ def visits_finalize(req: https_fn.Request) -> https_fn.Response:
 
 
 @https_fn.on_request()
+@with_cors
 def results_get(req: https_fn.Request) -> https_fn.Response:
     visit_id = req.args.get("id") if hasattr(req, "args") else None
     if not visit_id:
@@ -91,6 +144,7 @@ def results_get(req: https_fn.Request) -> https_fn.Response:
 
 
 @https_fn.on_request()
+@with_cors
 def results_mesh(req: https_fn.Request) -> https_fn.Response:
     visit_id = req.args.get("id") if hasattr(req, "args") else None
     if not visit_id:
@@ -105,6 +159,7 @@ def results_mesh(req: https_fn.Request) -> https_fn.Response:
 
 # Optional: consolidated status function (useful for UI checks)
 @https_fn.on_request()
+@with_cors
 def backend_status(req: https_fn.Request) -> https_fn.Response:
     # Try to import PoseEstimator
     try:
