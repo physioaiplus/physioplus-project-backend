@@ -32,7 +32,8 @@ call gcloud run deploy physioplus-backend --project %PROJECT_ID% ^
     --region %REGION% ^
     --allow-unauthenticated ^
     --memory 512Mi ^
-    --set-env-vars GOOGLE_CLOUD_PROJECT=%PROJECT_ID%,PUBSUB_TOPIC_JOBS=scan-jobs-staging,GCS_BUCKET_NAME=%RESULTS_BUCKET%,GCS_RESULTS_BUCKET_NAME=%RESULTS_BUCKET%,GCS_INPUT_BUCKET_NAME=%INPUT_BUCKET%,ENVIRONMENT=staging,FRONTEND_URL=https://physioai-staging.web.app,BACKEND_BASE_URL=https://physioplus-backend-1019788781494.europe-west1.run.app,MEDIAPIPE_WORKER_URL=https://mediapipe-worker-staging-1019788781494.europe-west1.run.app,MOVENET_WORKER_URL=https://movenet-worker-staging-1019788781494.europe-west1.run.app,SMPL_WORKER_URL=https://smpl-worker-staging-1019788781494.europe-west1.run.app,ANNY_WORKER_URL=https://anny-worker-staging-1019788781494.europe-west1.run.app
+    --set-env-vars GOOGLE_CLOUD_PROJECT=%PROJECT_ID%,PUBSUB_TOPIC_JOBS=scan-jobs-staging,GCS_BUCKET_NAME=%RESULTS_BUCKET%,GCS_RESULTS_BUCKET_NAME=%RESULTS_BUCKET%,GCS_INPUT_BUCKET_NAME=%INPUT_BUCKET%,ENVIRONMENT=staging,FRONTEND_URL=https://physioai-staging.web.app,BACKEND_BASE_URL=https://physioplus-backend-1019788781494.europe-west1.run.app,MEDIAPIPE_WORKER_URL=https://mediapipe-worker-staging-1019788781494.europe-west1.run.app,MOVENET_WORKER_URL=https://movenet-worker-staging-1019788781494.europe-west1.run.app,SMPL_WORKER_URL=https://smpl-worker-staging-1019788781494.europe-west1.run.app,ANNY_WORKER_URL=https://anny-worker-staging-1019788781494.europe-west1.run.app ^
+    --set-secrets GOOGLE_API_KEY=google-api-key:latest,GOOGLE_CLIENT_ID=google-client-id:latest,GOOGLE_CLIENT_SECRET=google-client-secret:latest
 if %ERRORLEVEL% NEQ 0 exit /b %ERRORLEVEL%
 cd ..\..
 

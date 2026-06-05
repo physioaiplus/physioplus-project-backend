@@ -25,9 +25,10 @@ from ..schemas import ApiResponse
 router = APIRouter()
 
 # --- Config ---
-# Ensure these are in your .env
-GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "dummy_client_id").strip()
-GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET", "dummy_client_secret").strip()
+# In Cloud Run, set these through Secret Manager and --set-secrets.
+GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "").strip()
+GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET", "").strip()
+GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY", "").strip()
 # Frontend URL to redirect back to after success
 FRONTEND_URL = os.getenv("FRONTEND_URL", "https://physioai-b5805.web.app").strip()
 # Backend URL for callback (Must match Google Console)
@@ -61,6 +62,14 @@ class EventUpdate(BaseModel):
 # --- Helpers ---
 def get_firestore_db():
     return firestore.client()
+
+
+def _require_google_oauth_config() -> None:
+    if not GOOGLE_CLIENT_ID or not GOOGLE_CLIENT_SECRET:
+        raise HTTPException(
+            status_code=500,
+            detail="Google OAuth is not configured. Mount GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET as Cloud Run secrets.",
+        )
 
 
 def _get_state_ttl_seconds() -> int:
@@ -172,6 +181,7 @@ def _consume_calendar_state(payload: Dict[str, Any]) -> None:
     _mark_used(transaction, doc_ref)
 
 def get_flow():
+    _require_google_oauth_config()
     # Dynamically create flow from client config
     # In prod, usually loaded from a file, but here we can construct dict
     client_config = {
